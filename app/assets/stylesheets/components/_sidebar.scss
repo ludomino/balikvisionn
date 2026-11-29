@@ -59,6 +59,11 @@
   text-transform: uppercase;
   color: $public-text;
   margin-bottom: 10px;
+
+  a.is-current {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .sidebar-subcategory-list {

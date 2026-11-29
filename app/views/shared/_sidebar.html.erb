@@ -12,11 +12,15 @@
 
     <% sidebar_categories.each do |category| %>
       <% published_subcategories = category.subcategories.select(&:published?) %>
+      <% category_is_flat = published_subcategories.size <= 1 %>
+      <% category_title_current = @category == category && category_is_flat %>
       <div class="sidebar-category">
         <h2 class="sidebar-category-title">
-          <%= link_to category.name, category_path(category) %>
+          <%= link_to category.name, category_path(category),
+                class: class_names("is-current": category_title_current),
+                aria: { current: (category_title_current ? "page" : nil) } %>
         </h2>
-        <% if @category == category && published_subcategories.any? %>
+        <% if @category == category && !category_is_flat %>
           <ul class="sidebar-subcategory-list">
             <% published_subcategories.each do |subcategory| %>
               <% current = @subcategory == subcategory %>

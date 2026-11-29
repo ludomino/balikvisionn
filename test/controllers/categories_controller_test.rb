@@ -31,13 +31,41 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "show displays a card linking to each published subcategory" do
-    subcategory = Subcategory.create!(name: "Portugal", category: @category, status: "published")
+    first = Subcategory.create!(name: "Portugal", category: @category, status: "published")
+    second = Subcategory.create!(name: "Maroc", category: @category, status: "published")
     get category_path(@category)
-    assert_select ".subcategories-grid a[href='#{category_subcategory_path(@category, subcategory)}']", count: 1
+    assert_select ".subcategories-grid a[href='#{category_subcategory_path(@category, first)}']", count: 1
+    assert_select ".subcategories-grid a[href='#{category_subcategory_path(@category, second)}']", count: 1
+  end
+
+  test "show redirects to the sole subcategory when the category has exactly one published subcategory" do
+    subcategory = Subcategory.create!(name: "Argentique", category: @category, status: "published")
+    get category_path(@category)
+    assert_redirected_to category_subcategory_path(@category, subcategory)
+  end
+
+  test "show redirects even when a draft subcategory also exists, as long as only one is published" do
+    subcategory = Subcategory.create!(name: "Argentique", category: @category, status: "published")
+    Subcategory.create!(name: "Brouillon", category: @category, status: "draft")
+    get category_path(@category)
+    assert_redirected_to category_subcategory_path(@category, subcategory)
+  end
+
+  test "show does not redirect when the category has more than one published subcategory" do
+    Subcategory.create!(name: "Portugal", category: @category, status: "published")
+    Subcategory.create!(name: "Maroc", category: @category, status: "published")
+    get category_path(@category)
+    assert_response :success
+  end
+
+  test "show does not redirect when the category has zero published subcategories" do
+    get category_path(@category)
+    assert_response :success
   end
 
   test "sidebar lists every category with its published subcategories, and links to each" do
     subcategory = Subcategory.create!(name: "Portugal", category: @category, status: "published")
+    Subcategory.create!(name: "Maroc", category: @category, status: "published")
     Subcategory.create!(name: "Brouillon", category: @category, status: "draft")
     get category_path(@category)
 
