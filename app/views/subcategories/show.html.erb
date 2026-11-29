@@ -3,7 +3,9 @@
 <% content_for :og_image, @subcategory.cover.url(quality: :auto, fetch_format: :auto) if @subcategory.cover.attached? %>
 
 <div class="subcategory-header">
-  <h1><%= @subcategory.name %></h1>
+  <% unless @category_is_flat %>
+    <h1><%= @subcategory.name %></h1>
+  <% end %>
   <p><%= @subcategory.description %></p>
 </div>
 
