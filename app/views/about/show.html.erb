@@ -1,18 +1,16 @@
 <% content_for :title, "À propos — Balikvision Photographie" %>
-<% about_description = @about_page.biography.to_s.squish.truncate(160) %>
+<% about_description = @about_page.biography.to_plain_text.to_s.squish.truncate(160) %>
 <% content_for :meta_description, about_description if about_description.present? %>
 <% content_for :og_image, @about_page.photo.url(quality: :auto, fetch_format: :auto) if @about_page.photo.attached? %>
 
 <article class="about-bio">  <%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
   <%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
 
-  <h1>À propos</h1>
-
   <div class="bio-content">
     <% if @about_page.photo.attached? %>
       <%= cloudinary_image_tag @about_page.photo, alt: "Portrait du photographe", width: 400, aspect_ratio: "4:5", crop: :fill, gravity: :auto, protected: true %>
     <% end %>
-    <p><%= simple_format(@about_page.biography) %></p>
+    <div class="trix-content"><%= @about_page.biography %></div>
   </div>
 </article>
 
@@ -43,8 +41,8 @@
       </div>
 
       <div class="field">
-        <%= f.label :message %>
-        <%= f.text_area :message %>
+        <%= f.label :message do %>Message <span aria-hidden="true">*</span><% end %>
+        <%= f.text_area :message, required: true %>
       </div>
 
       <%# Honeypot : positionné hors écran, jamais visible pour un humain %>

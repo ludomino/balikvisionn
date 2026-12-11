@@ -15,4 +15,18 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
   end
+
+  test "show renders rich text formatting from the biography instead of escaping it" do
+    AboutPage.instance.update!(biography: "<p><strong>Texte en gras</strong></p>")
+
+    get about_path
+
+    assert_response :success
+    assert_select ".bio-content strong", text: "Texte en gras"
+  end
+
+  test "show marks the contact form's message field as required" do
+    get about_path
+    assert_select "textarea[name='contact[message]'][required]"
+  end
 end

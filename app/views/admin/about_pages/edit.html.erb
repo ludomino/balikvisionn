@@ -35,8 +35,10 @@
                           data: { photo_preview_target: "input", action: "change->photo-preview#show" } } %>
     </div>
 
-      <%= f.input :biography, label: "Texte de présentation", as: :text,
-            input_html: { class: "field-input", rows: 7 }, wrapper_html: { class: "admin-form-field" }, label_html: { class: "admin-form-label" } %>
+      <div class="admin-form-field">
+        <%= f.label :biography, "Texte de présentation", class: "admin-form-label" %>
+        <%= f.rich_text_area :biography, class: "field-input" %>
+      </div>
 
       <div class="admin-form-hint-box">
         <i class="fa-solid fa-circle-info"></i>

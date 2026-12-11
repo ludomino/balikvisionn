@@ -1,0 +1,59 @@
+// Theme sombre pour l'editeur Trix (Action Text) dans l'admin -- le CSS
+// livre par defaut (actiontext.css) est pense pour un fond clair (icones
+// noires, bordures claires sur fond blanc) : quasi invisible sur notre
+// admin sombre. Retour client (11/12). On recolore avec la palette
+// existante plutot que de garder le theme Trix par defaut.
+trix-toolbar {
+  background: $bg-input;
+  border: 1px solid $border;
+  border-radius: 6px 6px 0 0;
+  padding: 8px;
+
+  .trix-button-group {
+    border-color: $border;
+    margin-bottom: 0;
+  }
+
+  .trix-button {
+    color: $text-light;
+    border-color: $border;
+    background: transparent;
+
+    &.trix-active {
+      background: $accent;
+      color: $bg-dark;
+    }
+
+    &:disabled {
+      color: $text-muted;
+      opacity: 0.35;
+    }
+  }
+
+  // Les icones Trix sont des SVG en noir fixe (data-URI) : filter:invert
+  // les rend blanches sur fond sombre sans avoir a reecrire chaque icone.
+  .trix-button--icon::before {
+    filter: invert(1);
+  }
+
+  .trix-dialog {
+    background: $bg-card;
+    border-top-color: $accent;
+    color: $text-light;
+  }
+
+  .trix-input--dialog {
+    background: $bg-input;
+    border-color: $border;
+    color: $text-light;
+  }
+}
+
+trix-editor {
+  background: $bg-input;
+  border: 1px solid $border;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  color: $text-light;
+  min-height: 7em;
+}
