@@ -91,6 +91,10 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Axe 11 : mesure la couverture de tests reelle -- require: false car
+  # demarre explicitement tout en haut de test_helper.rb, avant meme Rails
+  gem "simplecov", require: false
 end
 
 gem "rails-i18n", "~> 8.1"

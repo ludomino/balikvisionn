@@ -1,3 +1,12 @@
+# Axe 11 : SimpleCov doit demarrer avant TOUT le reste (avant meme que
+# l'application ne se charge), sinon le code execute pendant le chargement
+# echappe a la mesure de couverture.
+require "simplecov"
+SimpleCov.start "rails" do
+  skip "/test/"
+  skip "/config/"
+end
+
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"

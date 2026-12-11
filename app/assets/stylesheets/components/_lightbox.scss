@@ -89,7 +89,19 @@
       left: 100%;
       bottom: 0;
       margin-left: 32px;
-      max-width: 280px;
+      max-width: 280px; // valeur par defaut, reduite en JS si la photo est large (cf. lightbox_controller#adjustCaptionWidth)
+    }
+
+    // Filet de securite pour les photos tres larges : si meme une largeur
+    // reduite ne suffit pas a eviter le debordement (calcule en JS selon la
+    // place reellement disponible), la legende repasse sous la photo plutot
+    // qu'a sa droite -- cas rare, elle reste a cote de la photo dans
+    // l'immense majorite des cas.
+    .lightbox-photo.caption-below .lightbox-caption {
+      position: static;
+      margin-left: 0;
+      max-width: 90vw;
+      width: 90vw;
     }
   }
 

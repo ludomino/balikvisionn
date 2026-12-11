@@ -27,6 +27,9 @@
 
 /public/assets
 
+# Axe 11 : rapport de couverture SimpleCov (genere a chaque run de tests, jamais a committer)
+/coverage
+
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 

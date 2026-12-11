@@ -31,7 +31,16 @@ Rails.application.routes.draw do
         patch :reorder
       end
       resource :home_feature, only: [:create, :destroy]
-      resources :subcategories do
+      # only: necessaire ici (contrairement a :categories juste au-dessus, qui
+      # implemente bien index/show) -- Admin::SubcategoriesController ne definit
+      # ni index ni show (la liste se fait en ligne sur la page categorie, Axe 9) ;
+      # sans cette restriction, Rails generait quand meme ces deux routes, qui
+      # levaient ActionNotFound -- et ActionNotFound est leve AVANT meme que
+      # before_action :require_authentication s'execute, donc ces routes
+      # fantomes n'etaient jamais protegees par l'authentification (trouve via
+      # le test d'Axe 11 qui parcourt toutes les routes admin reellement
+      # declarees).
+      resources :subcategories, only: [:new, :create, :edit, :update, :destroy] do
         collection do
           patch :reorder
         end

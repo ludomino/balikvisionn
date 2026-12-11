@@ -22,6 +22,12 @@ class CategoryTest < ActiveSupport::TestCase
     assert category.missing_cover?
   end
 
+  test "landscape? is true when width is greater than height" do
+    category = Category.create!(name: "Concerts")
+    category.update_columns(width: 2000, height: 1000)
+    assert category.landscape?
+  end
+
   test "missing_cover? is false once a cover is attached" do
     category = Category.create!(name: "Concerts")
     category.cover.attach(

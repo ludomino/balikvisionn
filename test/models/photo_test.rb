@@ -78,4 +78,40 @@ class PhotoTest < ActiveSupport::TestCase
     photo = Photo.create!(subcategory: @subcategory, colspan: 1, position: 0, title: "Set de clôture")
     assert_equal "Set de clôture", photo.title
   end
+
+  test "landscape? is true when width is greater than height" do
+    photo = Photo.create!(subcategory: @subcategory, colspan: 1, position: 0)
+    photo.update_columns(width: 2000, height: 1000)
+    assert photo.landscape?
+  end
+
+  test "landscape? is false when height is greater than or equal to width" do
+    photo = Photo.create!(subcategory: @subcategory, colspan: 1, position: 0)
+    photo.update_columns(width: 1000, height: 2000)
+    assert_not photo.landscape?
+  end
+
+  test "mosaic_crop_ratio returns 8:5 for colspan 2 when landscape" do
+    photo = Photo.create!(subcategory: @subcategory, colspan: 2, position: 0)
+    photo.update_columns(width: 2000, height: 1000)
+    assert_equal "8:5", photo.mosaic_crop_ratio(2)
+  end
+
+  test "mosaic_crop_ratio returns 12:5 for colspan 3 when landscape" do
+    photo = Photo.create!(subcategory: @subcategory, colspan: 3, position: 0)
+    photo.update_columns(width: 2000, height: 1000)
+    assert_equal "12:5", photo.mosaic_crop_ratio(3)
+  end
+
+  test "mosaic_crop_ratio stays 4:5 for colspan 1 even when landscape" do
+    photo = Photo.create!(subcategory: @subcategory, colspan: 1, position: 0)
+    photo.update_columns(width: 2000, height: 1000)
+    assert_equal "4:5", photo.mosaic_crop_ratio(1)
+  end
+
+  test "mosaic_crop_ratio stays 4:5 when not landscape, regardless of colspan" do
+    photo = Photo.create!(subcategory: @subcategory, colspan: 3, position: 0)
+    photo.update_columns(width: 1000, height: 2000)
+    assert_equal "4:5", photo.mosaic_crop_ratio(3)
+  end
 end
