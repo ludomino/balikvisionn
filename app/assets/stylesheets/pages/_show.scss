@@ -31,7 +31,7 @@
 
 .subcategory-photos {
   background-color: $public-bg;
-  padding: 20px 0 80px; // la section n'hérite plus du padding global de 80px sur les côtés : mosaïque bord à bord
+  padding: 2%; // retour client (11/12) : même marge que la home page (.home-features)
 }
 
 @media screen and (max-width: 640px) {

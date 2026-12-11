@@ -16,7 +16,7 @@ class Admin::AboutPagesControllerTest < ActionDispatch::IntegrationTest
     patch admin_about_page_path, params: { about_page: { biography: "Nouvelle bio." } }
 
     assert_redirected_to edit_admin_about_page_path
-    assert_equal "Nouvelle bio.", AboutPage.instance.reload.biography
+    assert_equal "Nouvelle bio.", AboutPage.instance.reload.biography.to_plain_text
   end
 
   test "edit renders the form when authenticated" do

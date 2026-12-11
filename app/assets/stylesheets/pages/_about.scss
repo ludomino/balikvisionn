@@ -1,11 +1,7 @@
 .about-bio {
   padding: 80px;
 
-  h1 {
-    font-weight: 600; // SemiBold — charte 5.1
-    font-size: 30px;
-    text-transform: uppercase;
-  }
+  // Retour client (11/12) : titre de page retiré (h1), règle obsolète supprimée.
 
   @media screen and (max-width: 640px) {
     padding: 10px 10%; // Avant : 50px d'espace avant le titre / Après : aligné sur l'espacement des titres catégorie/sous-catégorie
@@ -19,23 +15,33 @@
 
   img {
     flex: 0 0 auto;
-    width: 400px;
+    width: 200px; // retour client (11/12) : divisé par deux (avant : 400px)
     aspect-ratio: 4 / 5;
     object-fit: cover;
     user-select: none;
     -webkit-touch-callout: none;
   }
 
-  p {
+  .trix-content {
     max-width: 640px;
     text-align: justify;
     hyphens: auto;
     font-size: 14px; // charte 5.2
+
+    // Retour client : un lien insere via l'editeur de texte riche (Trix)
+    // n'avait aucune distinction visuelle (regle globale a{text-decoration:
+    // none} + .public-body a{color:$public-text} sans couleur d'accent,
+    // volontaire pour les liens de navigation) -- illisible comme lien dans
+    // un paragraphe de texte libre. On souligne uniquement les liens situes
+    // a l'interieur du texte riche, sans toucher aux liens du reste du site.
+    a {
+      text-decoration: underline;
+    }
   }
 
   @media screen and (max-width: 900px) {
     img {
-      width: 260px;
+      width: 130px; // retour client (11/12) : divisé par deux (avant : 260px)
     }
   }
 

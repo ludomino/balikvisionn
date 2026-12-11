@@ -13,6 +13,11 @@ export default class extends Controller {
     this.lastFocusedElement = event.currentTarget
     this.indexValue = parseInt(event.params.index, 10)
     this.overlayTarget.classList.add("is-open")
+    // Avant : seul body passait en overflow:hidden / Apres : html aussi --
+    // sur ce layout (body a max-width + margin: 0 auto), c'est html qui
+    // porte le scroll de la page ; bloquer body seul laissait un scroll
+    // residuel derriere la photo en plein ecran (retour client 11/12).
+    document.documentElement.style.overflow = "hidden"
     document.body.style.overflow = "hidden"
     this.showCurrentPhoto()
     // Avant : focus sur l'overlay lui-même / Après : focus direct sur le premier bouton, cohérent avec le piège de focus dès la première touche Tab
@@ -21,6 +26,7 @@ export default class extends Controller {
 
   close() {
     this.overlayTarget.classList.remove("is-open")
+    document.documentElement.style.overflow = ""
     document.body.style.overflow = ""
     if (this.lastFocusedElement) this.lastFocusedElement.focus()
   }

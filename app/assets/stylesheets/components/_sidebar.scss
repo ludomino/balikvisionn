@@ -59,11 +59,9 @@
   text-transform: uppercase;
   color: $public-text;
   margin-bottom: 10px;
-
-  a.is-current {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+  // Retour client (11/12) : plus de soulignage pour la catégorie "plate"
+  // (une seule sous-catégorie) -- le is-current/aria-current reste en
+  // markup pour l'accessibilité, sans effet visuel dédié pour l'instant.
 }
 
 .sidebar-subcategory-list {
