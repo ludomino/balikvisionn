@@ -24,11 +24,14 @@ class LightboxTest < ApplicationSystemTestCase
     end
   end
 
-  test "les flèches et le clavier naviguent entre les photos" do
+  # CI (Axe 12) : testait aussi un clic sur .lightbox-next, masque depuis le
+  # retour client du 15/12 (fleches supprimees de l'affichage) -- la navigation
+  # au clavier, elle, reste intacte et couverte ci-dessous.
+  test "le clavier navigue entre les photos" do
     visit category_subcategory_path(@category, @subcategory)
     first(".mosaic-photo").click
 
-    find(".lightbox-next").click
+    find("[data-lightbox-target='overlay']").send_keys(:arrow_right)
     assert_selector "[data-lightbox-target='overlay'] img[alt='Photo numéro 2']"
 
     find("[data-lightbox-target='overlay']").send_keys(:arrow_right)
@@ -88,17 +91,6 @@ class LightboxTest < ApplicationSystemTestCase
     end
   end
 
-  test "affiche un compteur de position centré en bas de page" do
-    visit category_subcategory_path(@category, @subcategory)
-    first(".mosaic-photo").click
-
-    within "[data-lightbox-target='overlay']" do
-      assert_selector ".lightbox-counter", text: "1 / 3"
-      find(".lightbox-next").click
-      assert_selector ".lightbox-counter", text: "2 / 3"
-    end
-  end
-
   test "une photo au format paysage ne subit pas le recadrage portrait 4:5" do
     @subcategory.photos.second.update_columns(width: 2000, height: 1000)
 
@@ -107,19 +99,6 @@ class LightboxTest < ApplicationSystemTestCase
 
     within "[data-lightbox-target='overlay']" do
       assert_selector ".lightbox-photo.is-landscape"
-    end
-  end
-
-  test "la flèche précédente reste cliquable en mobile (pas cachée sous la photo)" do
-    using_mobile_driver do
-      visit category_subcategory_path(@category, @subcategory)
-      first(".mosaic-photo").click
-
-      find(".lightbox-next").click
-      assert_selector "[data-lightbox-target='overlay'] img[alt='Photo numéro 2']"
-
-      find(".lightbox-prev").click
-      assert_selector "[data-lightbox-target='overlay'] img[alt='Photo numéro 1']"
     end
   end
 

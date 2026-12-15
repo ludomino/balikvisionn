@@ -40,3 +40,6 @@
 *.swp
 .DS_Store
 .env*
+
+# Livrables ponctuels (PDF, exports) -- jamais a versionner
+/Claude outputs/

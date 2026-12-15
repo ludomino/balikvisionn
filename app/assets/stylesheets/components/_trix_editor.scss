@@ -14,6 +14,16 @@ trix-toolbar {
     margin-bottom: 0;
   }
 
+  // CI (Axe 12) : axe-core signale "scrollable-region-focusable" -- Trix rend
+  // sa barre d'outils scrollable horizontalement par defaut (overflow-x:auto)
+  // des qu'elle manque de place, sans jamais la rendre focusable au clavier.
+  // Plutot que de rajouter un tabindex pour corriger le symptome, on supprime
+  // la cause : les boutons passent a la ligne au lieu de deborder -- il n'y a
+  // alors plus jamais de zone qui defile, quelle que soit la largeur d'ecran.
+  .trix-button-row {
+    flex-wrap: wrap;
+  }
+
   .trix-button {
     color: $text-light;
     border-color: $border;

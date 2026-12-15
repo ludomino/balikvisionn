@@ -5,8 +5,19 @@ export default class extends Controller {
   static targets = ["overlay", "image", "photo", "caption", "title", "description", "counter", "close"]
   static values = { photos: Array, index: Number }
 
+  // CI (Axe 12) : querySelectorAll ignore le CSS -- un bouton flèche masque
+  // (display:none sur son parent .lightbox-controls, cf. retour du 15/12)
+  // restait quand meme compte comme "dernier bouton" du piege de focus, qui
+  // ne pouvait alors plus jamais se declencher (un element display:none ne
+  // peut pas recevoir le focus, document.activeElement ne l'egalait donc
+  // jamais) -- Tab s'echappait entierement de la fenetre modale. offsetParent
+  // vaut null des qu'un ancetre est display:none (contrairement a
+  // getComputedStyle, qui ne regarde que l'element lui-meme) : c'est le test
+  // standard pour "reellement affiche et focusable".
   get focusableElements() {
-    return Array.from(this.overlayTarget.querySelectorAll("button"))
+    return Array.from(this.overlayTarget.querySelectorAll("button")).filter(
+      (button) => button.offsetParent !== null
+    )
   }
 
   open(event) {
