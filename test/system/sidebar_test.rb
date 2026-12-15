@@ -4,6 +4,12 @@ class SidebarTest < ApplicationSystemTestCase
   setup do
     @category = Category.create!(name: "Rue")
     @subcategory = Subcategory.create!(name: "Tokyo", category: @category, status: "published")
+    # CI (Axe 12) : une seule sous-categorie rendait "Rue" plate (cf. retour
+    # client "categorie plate" plus tot cette session) -- la sidebar masque
+    # alors volontairement la liste de sous-categories, ce que ce test ne
+    # veut PAS ici (il verifie justement que cette liste s'affiche). Deuxieme
+    # sous-categorie ajoutee pour que "Rue" reste une categorie normale.
+    Subcategory.create!(name: "Paris", category: @category, status: "published")
   end
 
   test "en desktop, la sidebar liste les catégories, sous-catégories affichées seulement pour la catégorie courante" do

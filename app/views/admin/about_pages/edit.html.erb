@@ -37,7 +37,12 @@
 
       <div class="admin-form-field">
         <%= f.label :biography, "Texte de présentation", class: "admin-form-label" %>
-        <%= f.rich_text_area :biography, class: "field-input" %>
+        <%# CI (Axe 12) : axe-core signale "aria-input-field-name" -- <trix-editor>
+            est un element personnalise (role="textbox"), le navigateur n'associe
+            PAS automatiquement un <label for="..."> a un custom element comme il
+            le ferait pour un <textarea> natif. aria-label explicite necessaire. %>
+        <%= f.rich_text_area :biography, class: "field-input",
+              "aria-label": "Texte de présentation" %>
       </div>
 
       <div class="admin-form-hint-box">
