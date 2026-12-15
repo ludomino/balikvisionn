@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      RAILS_ENV: test
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    steps:
+      - name: Recupere le code
+        uses: actions/checkout@v4
+
+      - name: Installe les dependances systeme (pg a besoin de libpq)
+        run: sudo apt-get update && sudo apt-get install -y libpq-dev
+
+      - name: Installe Ruby et les gems
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.4.10
+          bundler-cache: true
+
+      - name: Prepare la base de test
+        run: bin/rails db:prepare
+
+      - name: Lance la suite de tests
+        run: bin/rails test
+
+  system_test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      RAILS_ENV: test
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    steps:
+      - name: Recupere le code
+        uses: actions/checkout@v4
+
+      - name: Installe les dependances systeme (pg + affichage virtuel pour Chrome)
+        run: sudo apt-get update && sudo apt-get install -y libpq-dev xvfb
+
+      - name: Installe Ruby et les gems
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: 3.4.10
+          bundler-cache: true
+
+      - name: Prepare la base de test
+        run: bin/rails db:prepare
+
+      - name: Lance les tests systeme (Chrome reel, pas headless -- d'ou l'affichage virtuel)
+        run: xvfb-run -a bin/rails test:system
