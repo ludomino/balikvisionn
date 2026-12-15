@@ -118,16 +118,13 @@
 
   .lightbox-counter {
     color: $public-text;
-    font-size: 0.9em;
+    font-size: 0.5em; // reduit encore (retour client)
     letter-spacing: 0.05em;
     white-space: nowrap;
-  }
-
-  // Retour client (15/12) : fleches + compteur masques en plein ecran --
-  // navigation clavier (fleches gauche/droite) et swipe tactile inchanges,
-  // seul l'indice visuel disparait.
-  .lightbox-controls {
-    display: none;
+    margin: 0; // <p> herite du margin-bottom:1rem de Bootstrap -- invisible mais
+               // compte dans le centrage flex (align-items:center du parent),
+               // ce qui decalait le texte visible vers le haut par rapport aux
+               // fleches (meme bug deja corrige une fois sur la legende, 11/12)
   }
 
   button {
@@ -161,6 +158,9 @@
   // align-items:center aligne les trois verticalement, quels que soient
   // leur taille de police et padding respectifs.
   .lightbox-controls {
+    display: flex; // retire par erreur lors du masquage temporaire (retour 15/12),
+                    // jamais remis -- sans lui les fleches/compteur s'empilaient
+                    // verticalement au lieu de s'aligner horizontalement
     position: absolute;
     left: 50%;
     bottom: 20px;
@@ -174,5 +174,20 @@
     position: static;
     font-size: 2em;
     padding: 0 10px;
+  }
+
+  // Le gap de 170px (desktop) pousse les fleches hors ecran sur mobile --
+  // verifie en direct sur un viewport de 390px de large, les deux fleches
+  // sortaient completement du cadre, ne laissant que le compteur visible.
+  // Placee ICI (apres la regle de base .lightbox-controls plus haut) et pas
+  // avant : a specificite egale, c'est l'ordre d'apparition qui tranche --
+  // une media query definie plus tot dans le fichier perd quand meme face a
+  // une regle non conditionnelle plus tard dans le fichier (bug trouve en
+  // verifiant en direct : le gap restait a 170px sur mobile malgre la
+  // media query qui matchait bien).
+  @media screen and (max-width: 640px) {
+    .lightbox-controls {
+      gap: 40px;
+    }
   }
 }
