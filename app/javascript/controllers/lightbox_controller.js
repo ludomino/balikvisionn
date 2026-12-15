@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Avant : aucune vue plein écran / Après : ouverture, navigation clavier + flèches, focus piégé pour l'a11y
 export default class extends Controller {
-  static targets = ["overlay", "image", "photo", "caption", "title", "description", "counter"]
+  static targets = ["overlay", "image", "photo", "caption", "title", "description", "counter", "close"]
   static values = { photos: Array, index: Number }
 
   get focusableElements() {
@@ -23,8 +23,11 @@ export default class extends Controller {
     // Avant : focus sur l'overlay lui-même / Après : focus direct sur le premier bouton, cohérent avec le piège de focus dès la première touche Tab
     this.focusableElements[0].focus()
 
-    // Redimensionner la fenêtre peut changer la place disponible pour la légende
-    this.resizeListener = () => this.adjustCaptionWidth()
+    // Redimensionner la fenêtre peut changer la place disponible pour la légende et pour la photo
+    this.resizeListener = () => {
+      this.adjustCaptionWidth()
+      this.adjustPhotoHeight()
+    }
     window.addEventListener("resize", this.resizeListener)
   }
 
@@ -94,8 +97,65 @@ export default class extends Controller {
     // longue pouvait deborder hors ecran -- la largeur finale de la photo ne
     // se connait qu'une fois chargee (depend de son ratio naturel), d'ou
     // l'attente du chargement avant de mesurer la place reellement disponible.
-    this.imageTarget.onload = () => this.adjustCaptionWidth()
-    if (this.imageTarget.complete) this.adjustCaptionWidth()
+    this.imageTarget.onload = () => {
+      this.adjustCaptionWidth()
+      this.adjustPhotoHeight()
+    }
+    if (this.imageTarget.complete) {
+      this.adjustCaptionWidth()
+      this.adjustPhotoHeight()
+    }
+  }
+
+  // Retour client (15/12) : agrandit la photo en plein ecran en calculant la
+  // place reellement disponible (meme logique que adjustCaptionWidth) plutot
+  // qu'un pourcentage fixe de la hauteur d'ecran -- verifie en direct qu'une
+  // valeur fixe (ex. 82vh) chevauchait le bouton fermer sur une fenetre plus
+  // basse (~760px de haut). La photo reste centree verticalement (cf. CSS) --
+  // seul le bouton fermer impose une marge desormais, les fleches/compteur
+  // etant masques (cf. CSS) : cette marge s'applique de la meme facon en haut
+  // et en bas pour garder un centrage visuellement equilibre (un ancrage en
+  // haut, essaye puis retire, laissait un grand vide injustifie en haut).
+  //
+  // Deux bugs trouves en verifiant en direct avant de livrer :
+  // - Sur les photos PAYSAGE, la feuille de style garde "max-height: 75vh"
+  //   (en plus de "height: auto") -- un "height" en inline ne l'ecrase pas,
+  //   ce plafond reste actif et empechait ces photos de grandir du tout.
+  //   Il faut aussi ecraser "max-height" en inline.
+  // - Sur MOBILE, la legende est SOUS la photo (dans le flux), pas a cote --
+  //   agrandir la photo au maximum ne laisse alors plus de place pour elle,
+  //   qui serait coupee en bas d'ecran (aucun scroll possible, cf. retour
+  //   client du 11/12). Cette fonction ne doit donc s'appliquer qu'en
+  //   desktop, comme adjustCaptionWidth le fait deja pour la meme raison.
+  adjustPhotoHeight() {
+    if (window.innerWidth <= 640) {
+      // Mobile : on laisse la feuille de style gerer (75vh, deja dimensionne
+      // pour laisser la place a la legende en dessous, cf. retour du 11/12).
+      this.imageTarget.style.removeProperty("height")
+      this.imageTarget.style.removeProperty("max-height")
+      return
+    }
+
+    // Retour client (15/12) : marge plus petite pour le portrait -- verifie en
+    // direct qu'un portrait, toujours nettement plus etroit que l'ecran (sa
+    // largeur suit son ratio 4/5), ne s'approche jamais du bouton fermer
+    // horizontalement, contrairement au paysage (largeur quasi libre, cf.
+    // commentaire ci-dessus : chevauchement reel constate a marge reduite).
+    const isLandscape = this.photoTarget.classList.contains("is-landscape")
+    const CLOSE_GUTTER = isLandscape ? 20 : 8   // applique symetriquement en haut ET en bas
+    const MIN_HEIGHT = 300    // en dessous, la photo serait ridiculement petite -- fenetre quasi inutilisable de toute facon
+
+    const closeBottom = this.closeTarget.getBoundingClientRect().bottom
+    const requiredMargin = closeBottom + CLOSE_GUTTER
+    const available = Math.max(window.innerHeight - requiredMargin * 2, MIN_HEIGHT)
+
+    // "height" ET "max-height" en inline (et pas l'un ou l'autre) : le CSS de
+    // base fixe "height" pour le portrait mais "max-height" pour le paysage
+    // -- un seul des deux ne suffit pas a couvrir les deux cas (verifie en
+    // direct). aspect-ratio/object-fit restent actifs et recalculent la
+    // largeur en consequence.
+    this.imageTarget.style.height = `${available}px`
+    this.imageTarget.style.maxHeight = `${available}px`
   }
 
   // Ajuste la largeur max de la legende (ou la fait passer sous la photo en

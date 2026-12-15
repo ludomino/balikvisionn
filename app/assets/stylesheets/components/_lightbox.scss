@@ -4,6 +4,13 @@
   inset: 0;
   background: #fff;
   z-index: 1000;
+  // Retour client (15/12) : centrage vertical classique, conserve -- avec
+  // les fleches/compteur maintenant masques, plus aucun element ne reclame
+  // de place en bas : seul le bouton fermer compte, et il compte de la meme
+  // facon en haut qu'en bas une fois la photo centree (cf.
+  // lightbox_controller#adjustPhotoHeight). Un ancrage en haut (essaye puis
+  // retire) laissait un grand vide en haut sans justification une fois les
+  // fleches parties.
   align-items: center;
   justify-content: center;
   overflow: hidden; // retour client (11/12) : filet de securite, en plus du blocage JS sur html/body
@@ -18,9 +25,13 @@
     gap: 12px;
 
     img {
+      // Retour client (15/12) : 75vh reste la valeur de secours avant que le
+      // JS calcule la vraie hauteur disponible (lightbox_controller#adjustPhotoHeight)
+      // -- celui-ci remplace "height" en inline, qui gagne toujours sur cette
+      // regle quelle que soit sa specificite.
       height: 75vh;
       aspect-ratio: 4 / 5;
-      max-width: 90vw;
+      max-width: 94vw; // retour client (15/12) : 90vw laissait une marge superflue, aucun risque de collision (plus de fleches/compteur a cote)
       object-fit: cover;
       display: block;
       user-select: none;
@@ -32,8 +43,8 @@
       aspect-ratio: auto;
       width: auto;
       height: auto;
-      max-width: 90vw;
-      max-height: 75vh;
+      max-width: 94vw; // retour client (15/12) : cf. commentaire sur le portrait juste au-dessus
+      max-height: 75vh; // valeur de secours -- le JS fixe "height" en inline (cf. commentaire plus haut), qui prend le pas sur ce plafond
       object-fit: contain;
     }
   }
@@ -46,7 +57,7 @@
       aspect-ratio: auto;
       width: auto;
       height: auto;
-      max-width: 90vw;
+      max-width: 94vw; // retour client (15/12) : meme elargissement qu'en desktop
       max-height: 75vh;
       object-fit: contain;
     }
@@ -112,6 +123,13 @@
     white-space: nowrap;
   }
 
+  // Retour client (15/12) : fleches + compteur masques en plein ecran --
+  // navigation clavier (fleches gauche/droite) et swipe tactile inchanges,
+  // seul l'indice visuel disparait.
+  .lightbox-controls {
+    display: none;
+  }
+
   button {
     position: absolute;
     z-index: 2; // Avant : égal à .lightbox-photo (z-index auto) → en mobile, la photo quasi pleine largeur passait par-dessus et rendait la flèche gauche inatteignable / Après : toujours au-dessus de la photo
@@ -147,7 +165,6 @@
     left: 50%;
     bottom: 20px;
     transform: translateX(-50%);
-    display: flex;
     align-items: center;
     gap: 170px;
   }
