@@ -1,6 +1,15 @@
 require "test_helper"
 
 class ContactsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    # Axe 12 : le store du rate limit est partage par TOUTES les requetes du
+    # meme processus (store en memoire, pas reinitialise entre les tests) --
+    # sans ce clear, un test peut demarrer avec un quota deja entame par un
+    # test precedent tombe dans le meme processus (rails test en parallelise
+    # plusieurs par defaut, mais plusieurs tests peuvent partager un meme worker).
+    ContactsController::RATE_LIMIT_STORE.clear
+  end
+
   test "valid submission sends an email and redirects to about with a notice" do
     assert_emails 1 do
       post contact_path, params: { contact: { name: "Jean", email: "jean@example.com", message: "Bonjour" } }
@@ -30,5 +39,18 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
   test "GET /contact redirects to the about page" do
     get "/contact"
     assert_redirected_to about_path
+  end
+
+  test "au-dela de la limite, redirige avec un message plutot que d'envoyer le mail" do
+    valid_params = { contact: { name: "Jean", email: "jean@example.com", message: "Bonjour" } }
+
+    5.times { post contact_path, params: valid_params }
+
+    assert_no_emails do
+      post contact_path, params: valid_params
+    end
+
+    assert_redirected_to about_path
+    assert_equal "Trop de messages envoyés, réessayez plus tard.", flash[:alert]
   end
 end
